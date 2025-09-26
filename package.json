@@ -1,0 +1,45 @@
+{
+  "name": "build-rem",
+  "publisher": "adityamanohar",
+  "displayName": "build-rem",
+  "description": "reminder of build",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.104.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "*"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "build-rem.helloWorld",
+        "title": "Hello World"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "echo 'No build script yet!'",
+    "lint": "eslint .",
+    "pretest": "npm run lint",
+    "test": "vscode-test",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "@types/vscode": "^1.104.0",
+    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-electron": "^2.5.2",
+    "eslint": "^9.32.0",
+    "husky": "^8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aditya-manohar/build-rem.git"
+  }
+}

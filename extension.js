@@ -3,49 +3,42 @@ const vscode = require('vscode');
 function activate(context) {
 	console.log('Build Reminder Extension active');
 
-	let lastRelevantSave = 0;
+	let lastCursorPos = null;
+	let checkTimer = null;
+
+	// Track cursor movement
+	vscode.window.onDidChangeTextEditorSelection(e => {
+		lastCursorPos = e.selections[0]; // update last cursor position
+		if (checkTimer) {
+			clearTimeout(checkTimer); // reset timer on cursor move
+			checkTimer = null;
+		}
+	});
 
 	// Track relevant file saves
 	vscode.workspace.onDidSaveTextDocument(doc => {
 		const ext = doc.fileName.split('.').pop();
 		if (['ts', 'tsx', 'js', 'jsx'].includes(ext)) {
-			lastRelevantSave = Date.now(); // update every save
-		}
-	});
-
-	// Trigger popup on editor change
-	vscode.window.onDidChangeActiveTextEditor(editor => {
-		if (!editor) return;
-
-		if (lastRelevantSave) {
-			vscode.window.showInformationMessage(
-				'⚠️ Did you run `npm run build`?',
-				'Yes', 'No'
-			).then(answer => {
-				if (answer === 'No') {
-					vscode.window.showWarningMessage(
-						'Please run `npm run build` to avoid issues!'
-					);
+			// start 10-sec timer after save
+			if (checkTimer) clearTimeout(checkTimer);
+			const currentPos = vscode.window.activeTextEditor?.selection?.active;
+			checkTimer = setTimeout(() => {
+				const editor = vscode.window.activeTextEditor;
+				const cursorNow = editor?.selection?.active;
+				if (cursorNow && currentPos.isEqual(cursorNow)) {
+					// cursor didn't move in 10 seconds → show prompt
+					vscode.window.showInformationMessage(
+						'⚠️ Did you run `npm run build`?',
+						'Yes', 'No'
+					).then(answer => {
+						if (answer === 'No') {
+							vscode.window.showWarningMessage(
+								'Please run `npm run build` to avoid issues!'
+							);
+						}
+					});
 				}
-			});
-			lastRelevantSave = 0; // reset until next save
-		}
-	});
-
-	// Trigger popup on VS Code window focus (optional)
-	vscode.window.onDidChangeWindowState(state => {
-		if (state.focused && lastRelevantSave) {
-			vscode.window.showInformationMessage(
-				'⚠️ Did you run `npm run build`',
-				'Yes', 'No'
-			).then(answer => {
-				if (answer === 'No') {
-					vscode.window.showWarningMessage(
-						'Please run `npm run build` to avoid issues!'
-					);
-				}
-			});
-			lastRelevantSave = 0; // reset until next save
+			}, 10000); // 10 seconds
 		}
 	});
 }

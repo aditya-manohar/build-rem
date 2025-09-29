@@ -5,8 +5,9 @@
   "description": "reminder of build",
   "version": "0.0.1",
   "engines": {
-    "vscode": "^1.104.0"
+    "vscode": ">=1.70.0"
   },
+  "icon": "icon.png",
   "categories": [
     "Other"
   ],
